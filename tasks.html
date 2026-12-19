@@ -9,23 +9,48 @@
     <!-- Alpine.js -->
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
+        /* Print Styles - Forces White Background & Clean Report */
         @media print {
             @page {
-                size: A4;
+                size: A4 portrait;
                 margin: 10mm;
             }
             body { 
-                background: white !important; 
-                color: black !important; 
-                font-size: 10px !important;
+                background: #ffffff !important; 
+                color: #000000 !important; 
+                font-size: 11px !important;
                 -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             .no-print { display: none !important; }
-            .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-            .print-table th, .print-table td { border: 1px solid #444 !important; color: black !important; padding: 5px 6px !important; }
-            .print-header { display: flex !important; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+            .print-section { display: block !important; }
+            
+            /* Clean Table for Print */
+            .print-table { 
+                width: 100% !important; 
+                border-collapse: collapse !important; 
+                margin-top: 10px !important; 
+            }
+            .print-table th, .print-table td { 
+                border: 1px solid #222 !important; 
+                color: #000 !important; 
+                padding: 6px 8px !important; 
+                background-color: #ffffff !important;
+            }
+            .print-table th {
+                background-color: #f1f5f9 !important;
+                font-weight: bold;
+            }
+            .print-header { 
+                display: flex !important; 
+                justify-content: space-between; 
+                align-items: center; 
+                border-bottom: 2px solid #000; 
+                padding-bottom: 8px; 
+                margin-bottom: 15px; 
+            }
         }
-        .print-header { display: none; }
+        .print-section { display: none; }
     </style>
 </head>
 <body class="bg-[#0b0f19] text-gray-100 font-sans p-3 md:p-6" x-data="carZeoApp()">
@@ -48,7 +73,7 @@
                     🖨️ Print <span x-text="activeTab"></span> Report
                 </button>
                 <button @click="showEntryForm = !showEntryForm" class="bg-gradient-to-r from-red-600 to-rose-600 text-white px-4 py-2 rounded-lg text-xs font-bold shadow hover:opacity-95 transition">
-                    <span x-text="showEntryForm ? 'Close Form' : '🔑 + Add Car'"></span>
+                    <span x-text="showEntryForm ? 'Close Form' : '+ Add Car'"></span>
                 </button>
             </div>
         </div>
@@ -69,10 +94,10 @@
             </div>
         </div>
 
-        <!-- Secured Input Form Section -->
-        <div x-show="showEntryForm" x-transition class="bg-[#151c2c] p-5 rounded-2xl shadow-xl mb-6 border border-red-500/50 no-print">
-            <h2 class="text-sm font-semibold mb-3 text-gray-200">Secured Car Entry Form</h2>
-            <form @submit.prevent="verifyAndAddCar" class="grid grid-cols-2 md:grid-cols-7 gap-3">
+        <!-- Open Input Form Section (No Password Required) -->
+        <div x-show="showEntryForm" x-transition class="bg-[#151c2c] p-5 rounded-2xl shadow-xl mb-6 border border-blue-500/50 no-print">
+            <h2 class="text-sm font-semibold mb-3 text-gray-200">Car Entry Form</h2>
+            <form @submit.prevent="addCar" class="grid grid-cols-2 md:grid-cols-7 gap-3">
                 <div>
                     <label class="block text-[10px] text-gray-400 mb-1">LOT No</label>
                     <input type="text" x-model="form.lot" required placeholder="361" class="w-full bg-[#0b0f19] border border-gray-700 p-2 rounded text-xs text-white">
@@ -98,8 +123,11 @@
                     <input type="text" x-model="form.mileage" required placeholder="51,151KM" class="w-full bg-[#0b0f19] border border-gray-700 p-2 rounded text-xs text-white">
                 </div>
                 <div>
-                    <label class="block text-[10px] text-red-400 mb-1 font-bold">Secret Key</label>
-                    <input type="password" x-model="enteredKey" required placeholder="1234" class="w-full bg-[#0b0f19] border border-red-500 p-2 rounded text-xs text-white">
+                    <label class="block text-[10px] text-gray-400 mb-1">Status</label>
+                    <select x-model="form.status" class="w-full bg-[#0b0f19] border border-gray-700 p-2 rounded text-xs text-white">
+                        <option value="Stock">Stock</option>
+                        <option value="Sold">Sold</option>
+                    </select>
                 </div>
                 <div class="col-span-2 md:col-span-7 flex justify-end">
                     <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded text-xs font-semibold hover:bg-blue-700 transition">Save Car Record</button>
@@ -117,7 +145,7 @@
         <!-- Compact Car List Table -->
         <div class="bg-[#151c2c] p-4 md:p-5 rounded-2xl shadow-xl border border-gray-800">
             
-            <!-- Print Header (Official Paper Style) -->
+            <!-- Print Header (Official Paper Style - Visible ONLY on Print) -->
             <div class="print-header">
                 <div>
                     <span style="font-size: 18px; font-weight: 900; font-style: italic;">M/S. CAR ZEO®</span><br>
@@ -185,12 +213,10 @@
     <script>
         function carZeoApp() {
             return {
-                secretKey: '1234', // Secret Key
-                enteredKey: '',
                 showEntryForm: false,
                 activeTab: 'All',
                 currentDate: new Date().toLocaleDateString(),
-                cars: JSON.parse(localStorage.getItem('carZeoInventoryData')) || [],
+                cars: JSON.parse(localStorage.getItem('carZeoCleanData')) || [],
                 form: {
                     lot: '',
                     model: '',
@@ -200,17 +226,12 @@
                     mileage: '',
                     status: 'Stock'
                 },
-                verifyAndAddCar() {
-                    if (this.enteredKey !== this.secretKey) {
-                        alert('Incorrect Secret Key!');
-                        return;
-                    }
+                addCar() {
                     this.cars.push({ ...this.form });
                     this.saveData();
                     this.form = { lot: '', model: '', year: '', color: '', package: '', mileage: '', status: 'Stock' };
-                    this.enteredKey = '';
                     this.showEntryForm = false;
-                    alert('Car successfully added to Stock!');
+                    alert('Car successfully added!');
                 },
                 markAsSold(car) {
                     car.status = 'Sold';
@@ -224,7 +245,7 @@
                     }
                 },
                 saveData() {
-                    localStorage.setItem('carZeoInventoryData', JSON.stringify(this.cars));
+                    localStorage.setItem('carZeoCleanData', JSON.stringify(this.cars));
                 },
                 printCurrentTab() {
                     window.print();
