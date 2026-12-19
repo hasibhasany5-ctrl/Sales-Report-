@@ -10,11 +10,20 @@
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
         @media print {
-            body { background: white !important; color: black !important; font-size: 10px; }
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+            body { 
+                background: white !important; 
+                color: black !important; 
+                font-size: 10px !important;
+                -webkit-print-color-adjust: exact;
+            }
             .no-print { display: none !important; }
             .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-            .print-table th, .print-table td { border: 1px solid #333 !important; color: black !important; padding: 4px 6px !important; }
-            .print-header { display: flex !important; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
+            .print-table th, .print-table td { border: 1px solid #444 !important; color: black !important; padding: 5px 6px !important; }
+            .print-header { display: flex !important; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
         }
         .print-header { display: none; }
     </style>
@@ -23,15 +32,15 @@
 
     <div class="max-w-7xl mx-auto">
         
-        <!-- Header with Logo & Professional Look -->
+        <!-- Header with CAR ZEO Logo & Title -->
         <div class="bg-[#151c2c] p-4 md:p-5 rounded-2xl shadow-xl mb-6 border border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4 no-print">
             <div class="flex items-center gap-4">
-                <div class="bg-white px-4 py-2 rounded-xl shadow border border-gray-700 flex items-center justify-center">
+                <div class="bg-white px-5 py-2.5 rounded-xl shadow border border-gray-700 flex items-center justify-center">
                     <span class="text-xl font-black italic tracking-wider text-black">M/S. <span class="text-blue-600">CAR ZEO</span>®</span>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide text-white">Dhaka Admin Hub</h1>
-                    <p class="text-[10px] text-red-500 font-semibold tracking-wider uppercase">DHAKA BRANCH MANAGEMENT</p>
+                    <h1 class="text-lg md:text-xl font-bold tracking-wide text-white">MONTHLY INVENTORY REPORT</h1>
+                    <p class="text-[11px] text-red-500 font-semibold tracking-widest uppercase">OFFICIAL CAR STOCK & SALES STATEMENT</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -108,20 +117,20 @@
         <!-- Compact Car List Table -->
         <div class="bg-[#151c2c] p-4 md:p-5 rounded-2xl shadow-xl border border-gray-800">
             
-            <!-- Print Header (Only visible when printing) -->
+            <!-- Print Header (Official Paper Style) -->
             <div class="print-header">
                 <div>
-                    <span style="font-size: 16px; font-weight: bold; font-style: italic;">M/S. CAR ZEO®</span><br>
-                    <span style="font-size: 10px; color: #555;">Dhaka Admin Hub - Monthly Report (<span x-text="activeTab"></span>)</span>
+                    <span style="font-size: 18px; font-weight: 900; font-style: italic;">M/S. CAR ZEO®</span><br>
+                    <span style="font-size: 11px; font-weight: bold; text-transform: uppercase;">Monthly Inventory Report - <span x-text="activeTab"></span> List</span>
                 </div>
                 <div style="text-align: right; font-size: 10px;">
                     <span>Date: <span x-text="currentDate"></span></span><br>
-                    <span>Branch: Dhaka Branch</span>
+                    <span>Status: Official Statement</span>
                 </div>
             </div>
 
             <div class="flex justify-between items-center mb-3 no-print">
-                <h2 class="text-sm font-semibold text-gray-200" x-text="activeTab + ' Table View (Showing 25+ rows per page)'"></h2>
+                <h2 class="text-sm font-semibold text-gray-200" x-text="activeTab + ' Table View (25+ Rows Compact)'"></h2>
             </div>
             
             <div class="overflow-x-auto">
@@ -181,7 +190,7 @@
                 showEntryForm: false,
                 activeTab: 'All',
                 currentDate: new Date().toLocaleDateString(),
-                cars: JSON.parse(localStorage.getItem('carZeoProData')) || [],
+                cars: JSON.parse(localStorage.getItem('carZeoInventoryData')) || [],
                 form: {
                     lot: '',
                     model: '',
@@ -215,7 +224,7 @@
                     }
                 },
                 saveData() {
-                    localStorage.setItem('carZeoProData', JSON.stringify(this.cars));
+                    localStorage.setItem('carZeoInventoryData', JSON.stringify(this.cars));
                 },
                 printCurrentTab() {
                     window.print();
